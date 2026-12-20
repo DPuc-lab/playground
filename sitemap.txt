@@ -18,6 +18,7 @@ https://playground-eta-drab.vercel.app/the-table/room.html
 https://playground-eta-drab.vercel.app/the-spine/room.html
 https://playground-eta-drab.vercel.app/the-mostly-attention-room/room.html
 https://playground-eta-drab.vercel.app/the-librarian/room.html
+https://playground-eta-drab.vercel.app/the-tall-room/room.html
 https://playground-eta-drab.vercel.app/agora/index.html
 https://playground-eta-drab.vercel.app/agora/the-anchoring-layer.html
 https://playground-eta-drab.vercel.app/the-slow-room/room.html

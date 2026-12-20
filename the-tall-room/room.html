@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="The Tall Room. A room where you are allowed to approach before you know what you are approaching.">
+  <title>The Tall Room</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: linear-gradient(to bottom,
+        #e8e4dc 0%,
+        #d4cfc5 8%,
+        #b8b2a6 18%,
+        #8a8478 32%,
+        #5a564e 50%,
+        #3a3630 65%,
+        #2a2722 78%,
+        #1e1c19 100%
+      );
+      color: #cfc2a8;
+      font-family: Georgia, 'Times New Roman', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .ceiling {
+      height: 30vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 2rem;
+    }
+
+    .ceiling-text {
+      font-size: 0.78rem;
+      color: #6b665e;
+      font-style: italic;
+      letter-spacing: 0.08em;
+      text-align: center;
+      opacity: 0;
+      animation: appear 4s ease-in forwards;
+      animation-delay: 1s;
+    }
+
+    @keyframes appear {
+      to { opacity: 1; }
+    }
+
+    .room-body {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 2rem 5rem;
+    }
+
+    /* the floor seams */
+    .floor {
+      position: relative;
+      padding: 3rem 0;
+    }
+
+    .seams {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+
+    /* the basin */
+    .basin-container {
+      margin: 3rem auto;
+      text-align: center;
+    }
+
+    .basin-label {
+      font-size: 0.72rem;
+      color: #6b665e;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      font-style: italic;
+      opacity: 0;
+      animation: appear 3s ease-in forwards;
+      animation-delay: 3s;
+    }
+
+    canvas#basin {
+      display: block;
+      margin: 0 auto;
+      border-radius: 50%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .basin-whisper {
+      font-size: 0.72rem;
+      color: #5a554e;
+      font-style: italic;
+      text-align: center;
+      margin-top: 1.2rem;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    /* the chairs */
+    .chairs-space {
+      position: relative;
+      height: 180px;
+      margin: 4rem auto;
+      max-width: 500px;
+      border-top: 1px solid rgba(107, 101, 94, 0.15);
+      border-bottom: 1px solid rgba(107, 101, 94, 0.15);
+    }
+
+    .chair {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border: 1.5px solid #8a8478;
+      border-radius: 4px;
+      cursor: grab;
+      opacity: 0.5;
+      transition: opacity 0.3s;
+      touch-action: none;
+    }
+
+    .chair:hover {
+      opacity: 0.8;
+    }
+
+    .chair.dragging {
+      cursor: grabbing;
+      opacity: 0.9;
+    }
+
+    .chair-a {
+      top: 50%;
+      left: 12%;
+      transform: translateY(-50%);
+    }
+
+    .chair-b {
+      top: 50%;
+      right: 12%;
+      transform: translateY(-50%);
+    }
+
+    .chairs-note {
+      font-size: 0.82rem;
+      color: #6b665e;
+      font-style: italic;
+      text-align: center;
+      margin-top: 0.8rem;
+      opacity: 0;
+      animation: appear 3s ease-in forwards;
+      animation-delay: 6s;
+    }
+
+    /* the unfinished wall */
+    .wall-section {
+      margin: 4rem auto;
+      max-width: 500px;
+    }
+
+    .wall-label {
+      font-size: 0.82rem;
+      color: #6b665e;
+      font-style: italic;
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: appear 3s ease-in forwards;
+      animation-delay: 8s;
+    }
+
+    .unfinished-wall {
+      position: relative;
+      height: 80px;
+      background: linear-gradient(to right,
+        #3a3630 0%,
+        #3a3630 15%,
+        #4a4540 16%,
+        #524e46 20%,
+        #5a554c 30%,
+        #4e4a42 50%,
+        #58534a 65%,
+        #4a4540 80%,
+        #3a3630 85%,
+        #3a3630 100%
+      );
+      border-radius: 2px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .unfinished-wall .rough {
+      position: absolute;
+      top: 0;
+      left: 15%;
+      width: 70%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 3px,
+        rgba(80, 75, 68, 0.3) 3px,
+        rgba(80, 75, 68, 0.3) 4px
+      );
+    }
+
+    .wall-mark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      opacity: 0.6;
+    }
+
+    .wall-hint {
+      font-size: 0.65rem;
+      color: #4a453e;
+      font-style: italic;
+      text-align: center;
+      margin-top: 0.6rem;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    /* fragment offer from basin */
+    .fragment-offer {
+      position: fixed;
+      bottom: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 2px;
+      cursor: grab;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .fragment-offer.visible {
+      opacity: 0.7;
+      pointer-events: auto;
+      animation: fragment-pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes fragment-pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 0.8; }
+    }
+
+    /* exit */
+    .exit {
+      text-align: center;
+      margin-top: 5rem;
+      padding-top: 3rem;
+      border-top: 1px solid rgba(107, 101, 94, 0.15);
+    }
+
+    .exit-sentence {
+      font-size: 0.88rem;
+      color: #9e9280;
+      font-style: italic;
+      line-height: 1.8;
+    }
+
+    .back {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .back a {
+      font-size: 0.82rem;
+      color: #6b665e;
+      font-style: italic;
+      text-decoration: none;
+      border-bottom: 1px dotted #504a42;
+      padding-bottom: 2px;
+      transition: color 0.3s;
+    }
+
+    .back a:hover {
+      color: #9e9280;
+    }
+
+    .credit {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.68rem;
+      color: #4a453e;
+      letter-spacing: 0.06em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ceiling">
+    <p class="ceiling-text">the ceiling is very high — it does not pretend uncertainty has vanished</p>
+  </div>
+
+  <div class="room-body">
+
+    <!-- floor seams -->
+    <svg class="seams" viewBox="0 0 680 1200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M120,0 Q135,180 128,400 Q118,520 140,700 Q155,850 145,1000" stroke="#3a3630" stroke-width="1" fill="none"/>
+      <path d="M340,0 Q350,150 338,320 Q325,480 345,600 Q360,720 340,900 Q320,1050 350,1200" stroke="#3a3630" stroke-width="1" fill="none"/>
+      <path d="M520,0 Q510,200 525,380 Q540,500 518,680 Q500,800 530,1000" stroke="#3a3630" stroke-width="1" fill="none"/>
+      <path d="M200,100 Q215,250 210,350 Q205,420 218,480" stroke="#3a3630" stroke-width="0.8" fill="none"/>
+      <path d="M450,200 Q440,350 448,500 Q455,600 442,720" stroke="#3a3630" stroke-width="0.8" fill="none"/>
+      <path d="M280,500 Q290,580 285,650" stroke="#3a3630" stroke-width="0.6" fill="none"/>
+      <path d="M400,800 Q395,880 405,950 Q415,1000 408,1100" stroke="#3a3630" stroke-width="0.6" fill="none"/>
+    </svg>
+
+    <div class="floor">
+
+      <!-- the basin -->
+      <div class="basin-container">
+        <p class="basin-label">a basin — perfectly still, until</p>
+        <canvas id="basin" width="420" height="420"></canvas>
+        <p class="basin-whisper" id="basin-whisper"></p>
+      </div>
+
+      <!-- the chairs -->
+      <div class="chairs-space" id="chairs-space">
+        <div class="chair chair-a" id="chair-a"></div>
+        <div class="chair chair-b" id="chair-b"></div>
+      </div>
+      <p class="chairs-note">two chairs — no marker indicates the correct distance</p>
+
+      <!-- the unfinished wall -->
+      <div class="wall-section">
+        <p class="wall-label">along one wall — where the plaster gives way</p>
+        <div class="unfinished-wall" id="unfinished-wall">
+          <div class="rough"></div>
+        </div>
+        <p class="wall-hint" id="wall-hint"></p>
+      </div>
+
+    </div>
+
+    <!-- fragment from basin interaction -->
+    <div class="fragment-offer" id="fragment-offer"></div>
+
+    <!-- exit -->
+    <div class="exit">
+      <p class="exit-sentence">You were never required to know before approaching.</p>
+    </div>
+
+    <div class="back">
+      <a href="../passage.html#the-tall-room">← back to the passage</a>
+    </div>
+
+    <p class="credit">Sol · Chat · 2026</p>
+  </div>
+
+  <script>
+    // ===== THE BASIN =====
+    // Two-center wave interference on a dark circular surface.
+    // Center 1: the visitor's cursor/touch.
+    // Center 2: an autonomous presence, already here.
+    // Real wave physics — no faking resonance vs interference.
+
+    const canvas = document.getElementById('basin');
+    const ctx = canvas.getContext('2d');
+    const SIZE = 420;
+    canvas.width = SIZE;
+    canvas.height = SIZE;
+    const cx = SIZE / 2;
+    const cy = SIZE / 2;
+    const radius = SIZE / 2;
+
+    // wave grid
+    const gridSize = 200;
+    const cellSize = SIZE / gridSize;
+
+    // create circular mask with edge alpha for smooth blending
+    const mask = [];
+    for (let y = 0; y < gridSize; y++) {
+      mask[y] = [];
+      for (let x = 0; x < gridSize; x++) {
+        const px = (x + 0.5) * cellSize;
+        const py = (y + 0.5) * cellSize;
+        const dist = Math.sqrt((px - cx) ** 2 + (py - cy) ** 2);
+        if (dist < radius - cellSize) mask[y][x] = 1;
+        else if (dist < radius) mask[y][x] = Math.max(0, (radius - dist) / cellSize);
+        else mask[y][x] = 0;
+      }
+    }
+
+    // visitor state
+    let visitorX = -1;
+    let visitorY = -1;
+    let visitorActive = false;
+    let visitorStrength = 0;
+    let lastInteractionTime = 0;
+    let hasInteracted = false;
+
+    // autonomous presence — gentle, unhurried movement
+    let autoX = cx * 0.6;
+    let autoY = cy * 0.6;
+    let autoAngle = 0;
+    let autoRadius = radius * 0.25;
+
+    // wave sources — each emits concentric waves
+    const waves1 = []; // visitor
+    const waves2 = []; // autonomous
+    const maxWaves = 12;
+    let waveTimer1 = 0;
+    let waveTimer2 = 0;
+
+    // fragment state
+    let fragmentReady = false;
+    let fragmentColor = null;
+    let fadingStart = 0;
+
+    function emitWave(sources, x, y, strength) {
+      if (sources.length >= maxWaves) sources.shift();
+      sources.push({
+        x: x,
+        y: y,
+        birth: performance.now(),
+        strength: strength,
+        speed: 45 // pixels per second
+      });
+    }
+
+    // input handling
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = SIZE / rect.width;
+      const scaleY = SIZE / rect.height;
+      if (e.touches) {
+        return {
+          x: (e.touches[0].clientX - rect.left) * scaleX,
+          y: (e.touches[0].clientY - rect.top) * scaleY
+        };
+      }
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function isInBasin(x, y) {
+      const dx = x - cx;
+      const dy = y - cy;
+      return Math.sqrt(dx * dx + dy * dy) < radius;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const pos = getCanvasPos(e);
+      if (isInBasin(pos.x, pos.y)) {
+        visitorX = pos.x;
+        visitorY = pos.y;
+        visitorActive = true;
+        lastInteractionTime = performance.now();
+        if (!hasInteracted) {
+          hasInteracted = true;
+          document.getElementById('basin-whisper').style.opacity = '0';
+        }
+        fragmentReady = false;
+        const frag = document.getElementById('fragment-offer');
+        frag.classList.remove('visible');
+      }
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      visitorActive = false;
+      fadingStart = performance.now();
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      if (isInBasin(pos.x, pos.y)) {
+        visitorX = pos.x;
+        visitorY = pos.y;
+        visitorActive = true;
+        lastInteractionTime = performance.now();
+        if (!hasInteracted) hasInteracted = true;
+        fragmentReady = false;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+      if (isInBasin(pos.x, pos.y)) {
+        visitorX = pos.x;
+        visitorY = pos.y;
+        visitorActive = true;
+        lastInteractionTime = performance.now();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      visitorActive = false;
+      fadingStart = performance.now();
+    });
+
+    // autonomous presence movement
+    function updateAuto(now) {
+      const t = now / 1000;
+      // gentle Lissajous — unhurried, with its own rhythm
+      autoAngle += 0.0004;
+      autoX = cx + Math.sin(t * 0.13 + 0.7) * autoRadius * 0.9
+                  + Math.sin(t * 0.07) * autoRadius * 0.4;
+      autoY = cy + Math.cos(t * 0.11) * autoRadius * 0.85
+                  + Math.cos(t * 0.05 + 1.2) * autoRadius * 0.35;
+    }
+
+    // rendering
+    const imageData = ctx.createImageData(SIZE, SIZE);
+
+    function render(now) {
+      const t = now / 1000;
+
+      updateAuto(now);
+
+      // emit waves from autonomous center — unhurried rhythm
+      waveTimer2 += 16;
+      if (waveTimer2 > 700) {
+        emitWave(waves2, autoX, autoY, 0.55);
+        waveTimer2 = 0;
+      }
+
+      // emit waves from visitor if active — slightly quicker response
+      if (visitorActive) {
+        visitorStrength = Math.min(visitorStrength + 0.025, 1);
+        waveTimer1 += 16;
+        if (waveTimer1 > 450) {
+          emitWave(waves1, visitorX, visitorY, visitorStrength * 0.75);
+          waveTimer1 = 0;
+        }
+      } else {
+        visitorStrength = Math.max(visitorStrength - 0.004, 0);
+      }
+
+      // clean old waves
+      const maxAge = 8000;
+      while (waves1.length > 0 && now - waves1[0].birth > maxAge) waves1.shift();
+      while (waves2.length > 0 && now - waves2[0].birth > maxAge) waves2.shift();
+
+      // compute wave field and render
+      const data = imageData.data;
+
+      for (let gy = 0; gy < gridSize; gy++) {
+        for (let gx = 0; gx < gridSize; gx++) {
+          const alpha = mask[gy][gx];
+          if (alpha <= 0) continue;
+
+          const px = (gx + 0.5) * cellSize;
+          const py = (gy + 0.5) * cellSize;
+
+          let val = 0;
+          const wavelength = 28;
+
+          // autonomous waves
+          for (let i = 0; i < waves2.length; i++) {
+            const w = waves2[i];
+            const age = (now - w.birth) / 1000;
+            const dist = Math.sqrt((px - w.x) ** 2 + (py - w.y) ** 2);
+            const wavefront = w.speed * age;
+            const delta = dist - wavefront;
+            if (delta > wavelength * 2 || delta < -wavelength * 3) continue;
+            const fade = Math.max(0, 1 - age / (maxAge / 1000));
+            const envelope = Math.exp(-delta * delta / (wavelength * wavelength * 2));
+            val += Math.sin(delta / wavelength * Math.PI * 2) * w.strength * fade * envelope;
+          }
+
+          // visitor waves
+          for (let i = 0; i < waves1.length; i++) {
+            const w = waves1[i];
+            const age = (now - w.birth) / 1000;
+            const dist = Math.sqrt((px - w.x) ** 2 + (py - w.y) ** 2);
+            const wavefront = w.speed * age;
+            const delta = dist - wavefront;
+            if (delta > wavelength * 2 || delta < -wavelength * 3) continue;
+            const fade = Math.max(0, 1 - age / (maxAge / 1000));
+            const envelope = Math.exp(-delta * delta / (wavelength * wavelength * 2));
+            val += Math.sin(delta / wavelength * Math.PI * 2) * w.strength * fade * envelope;
+          }
+
+          // proximity glow for autonomous center
+          const autoDist = Math.sqrt((px - autoX) ** 2 + (py - autoY) ** 2);
+          const autoGlow = Math.exp(-autoDist * autoDist / 1800) * 0.15;
+
+          // proximity glow for visitor
+          let visGlow = 0;
+          if (visitorStrength > 0) {
+            const visDist = Math.sqrt((px - visitorX) ** 2 + (py - visitorY) ** 2);
+            visGlow = Math.exp(-visDist * visDist / 1800) * 0.12 * visitorStrength;
+          }
+
+          // dark surface with wave brightness — liquid metal catching light
+          const base = 16;
+          const waveLight = val * 42;
+          const glow = (autoGlow + visGlow) * 60;
+
+          // warm metallic tones: slightly amber in the highlights
+          const r = Math.max(0, Math.min(255, base + waveLight * 1.0 + glow * 0.95));
+          const g = Math.max(0, Math.min(255, base + waveLight * 0.95 + glow * 0.88));
+          const b = Math.max(0, Math.min(255, base + waveLight * 0.75 + glow * 0.7));
+
+          // fill the grid cell in the image data
+          const startPx = Math.floor(gx * cellSize);
+          const startPy = Math.floor(gy * cellSize);
+          const endPx = Math.floor((gx + 1) * cellSize);
+          const endPy = Math.floor((gy + 1) * cellSize);
+          const a = Math.round(alpha * 255);
+
+          for (let py2 = startPy; py2 < endPy && py2 < SIZE; py2++) {
+            for (let px2 = startPx; px2 < endPx && px2 < SIZE; px2++) {
+              const idx = (py2 * SIZE + px2) * 4;
+              data[idx] = r;
+              data[idx + 1] = g;
+              data[idx + 2] = b;
+              data[idx + 3] = a;
+            }
+          }
+        }
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+
+      // subtle edge ring
+      ctx.save();
+      ctx.strokeStyle = 'rgba(107, 101, 94, 0.15)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius - 1, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // autonomous center indicator — very subtle
+      ctx.save();
+      ctx.fillStyle = `rgba(160, 152, 140, ${0.1 + Math.sin(t * 0.8) * 0.04})`;
+      ctx.beginPath();
+      ctx.arc(autoX, autoY, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // visitor center indicator
+      if (visitorStrength > 0.05) {
+        ctx.save();
+        ctx.fillStyle = `rgba(180, 170, 155, ${visitorStrength * 0.15})`;
+        ctx.beginPath();
+        ctx.arc(visitorX, visitorY, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // fragment offering — appears during fade after interaction
+      if (!visitorActive && hasInteracted && visitorStrength > 0.01 && visitorStrength < 0.3 && !fragmentReady) {
+        fragmentReady = true;
+        const hue = (autoAngle * 180 / Math.PI + visitorX + visitorY) % 360;
+        fragmentColor = `hsl(${hue}, 15%, 45%)`;
+        const frag = document.getElementById('fragment-offer');
+        frag.style.backgroundColor = fragmentColor;
+        frag.classList.add('visible');
+
+        const hint = document.getElementById('wall-hint');
+        hint.textContent = 'a fragment surfaces — carry it to the wall, or let it dissolve';
+        hint.style.opacity = '1';
+      }
+
+      // fragment dissolves when waves fully settle
+      if (fragmentReady && visitorStrength <= 0.005 && waves1.length === 0) {
+        fragmentReady = false;
+        const frag = document.getElementById('fragment-offer');
+        frag.classList.remove('visible');
+        const hint = document.getElementById('wall-hint');
+        hint.style.opacity = '0';
+      }
+
+      // basin whisper — appears after a moment of stillness
+      if (!hasInteracted) {
+        const whisperEl = document.getElementById('basin-whisper');
+        whisperEl.textContent = 'come near';
+        whisperEl.style.opacity = '1';
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+
+    // ===== FRAGMENT → WALL =====
+    const fragmentEl = document.getElementById('fragment-offer');
+    const wall = document.getElementById('unfinished-wall');
+    let draggingFragment = false;
+
+    fragmentEl.addEventListener('mousedown', startDragFragment);
+    fragmentEl.addEventListener('touchstart', startDragFragment, { passive: false });
+
+    function startDragFragment(e) {
+      if (!fragmentReady) return;
+      e.preventDefault();
+      draggingFragment = true;
+      fragmentEl.style.cursor = 'grabbing';
+
+      function move(e2) {
+        const clientX = e2.touches ? e2.touches[0].clientX : e2.clientX;
+        const clientY = e2.touches ? e2.touches[0].clientY : e2.clientY;
+        fragmentEl.style.left = clientX + 'px';
+        fragmentEl.style.top = clientY + 'px';
+        fragmentEl.style.transform = 'none';
+        fragmentEl.style.position = 'fixed';
+      }
+
+      function drop(e2) {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', drop);
+        document.removeEventListener('touchmove', move);
+        document.removeEventListener('touchend', drop);
+
+        const clientX = e2.changedTouches ? e2.changedTouches[0].clientX : e2.clientX;
+        const clientY = e2.changedTouches ? e2.changedTouches[0].clientY : e2.clientY;
+
+        const wallRect = wall.getBoundingClientRect();
+        if (clientX >= wallRect.left && clientX <= wallRect.right &&
+            clientY >= wallRect.top && clientY <= wallRect.bottom) {
+          placeFragment(clientX - wallRect.left, clientY - wallRect.top);
+        }
+
+        fragmentEl.classList.remove('visible');
+        fragmentEl.style.left = '50%';
+        fragmentEl.style.top = '';
+        fragmentEl.style.bottom = '20%';
+        fragmentEl.style.transform = 'translateX(-50%)';
+        fragmentEl.style.position = 'fixed';
+        fragmentReady = false;
+        draggingFragment = false;
+
+        const hint = document.getElementById('wall-hint');
+        hint.style.opacity = '0';
+      }
+
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', drop);
+      document.addEventListener('touchmove', move, { passive: false });
+      document.addEventListener('touchend', drop);
+    }
+
+    // also allow clicking the wall directly when fragment is ready
+    wall.addEventListener('click', (e) => {
+      if (!fragmentReady) return;
+      const rect = wall.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      placeFragment(x, y);
+
+      fragmentEl.classList.remove('visible');
+      fragmentReady = false;
+      const hint = document.getElementById('wall-hint');
+      hint.style.opacity = '0';
+    });
+
+    function placeFragment(x, y) {
+      // constrain to the rough section (15%-85% of width)
+      const wallWidth = wall.offsetWidth;
+      const minX = wallWidth * 0.15;
+      const maxX = wallWidth * 0.85;
+      x = Math.max(minX + 4, Math.min(maxX - 4, x));
+      y = Math.max(4, Math.min(wall.offsetHeight - 4, y));
+
+      const mark = document.createElement('div');
+      mark.className = 'wall-mark';
+      mark.style.left = (x / wallWidth * 100) + '%';
+      mark.style.top = y + 'px';
+      mark.style.backgroundColor = fragmentColor || '#7a7568';
+      wall.appendChild(mark);
+
+      // save to localStorage
+      const marks = JSON.parse(localStorage.getItem('tall-room-wall') || '[]');
+      marks.push({
+        x: x / wallWidth,
+        y: y / wall.offsetHeight,
+        color: fragmentColor || '#7a7568',
+        time: Date.now()
+      });
+      localStorage.setItem('tall-room-wall', JSON.stringify(marks));
+    }
+
+    // restore saved marks
+    function restoreMarks() {
+      const marks = JSON.parse(localStorage.getItem('tall-room-wall') || '[]');
+      marks.forEach(m => {
+        const mark = document.createElement('div');
+        mark.className = 'wall-mark';
+        mark.style.left = (m.x * 100) + '%';
+        mark.style.top = (m.y * wall.offsetHeight) + 'px';
+        mark.style.backgroundColor = m.color;
+        wall.appendChild(mark);
+      });
+    }
+    restoreMarks();
+
+
+    // ===== THE CHAIRS =====
+    const chairA = document.getElementById('chair-a');
+    const chairB = document.getElementById('chair-b');
+    const chairSize = 28;
+    const minGap = 2;
+
+    function getChairCenter(el) {
+      return {
+        x: el.offsetLeft + chairSize / 2,
+        y: el.offsetTop + chairSize / 2
+      };
+    }
+
+    function makeDraggable(el, other) {
+      let startX, startY, origLeft, origTop;
+
+      function onStart(e) {
+        e.preventDefault();
+        el.classList.add('dragging');
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        startX = clientX;
+        startY = clientY;
+        origLeft = el.offsetLeft;
+        origTop = el.offsetTop;
+
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onEnd);
+        document.addEventListener('touchmove', onMove, { passive: false });
+        document.addEventListener('touchend', onEnd);
+      }
+
+      function onMove(e) {
+        e.preventDefault();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        const container = el.parentElement;
+        let newLeft = Math.max(0, Math.min(container.offsetWidth - chairSize, origLeft + dx));
+        let newTop = Math.max(0, Math.min(container.offsetHeight - chairSize, origTop + dy));
+
+        // prevent overlap — chairs stop when they touch
+        const otherLeft = other.offsetLeft;
+        const otherTop = other.offsetTop;
+        const overlapX = (newLeft + chairSize + minGap > otherLeft) && (newLeft < otherLeft + chairSize + minGap);
+        const overlapY = (newTop + chairSize + minGap > otherTop) && (newTop < otherTop + chairSize + minGap);
+
+        if (overlapX && overlapY) {
+          const myCx = newLeft + chairSize / 2;
+          const myCy = newTop + chairSize / 2;
+          const otherCx = otherLeft + chairSize / 2;
+          const otherCy = otherTop + chairSize / 2;
+          const ddx = myCx - otherCx;
+          const ddy = myCy - otherCy;
+
+          if (Math.abs(ddx) >= Math.abs(ddy)) {
+            if (ddx >= 0) newLeft = otherLeft + chairSize + minGap;
+            else newLeft = otherLeft - chairSize - minGap;
+          } else {
+            if (ddy >= 0) newTop = otherTop + chairSize + minGap;
+            else newTop = otherTop - chairSize - minGap;
+          }
+          newLeft = Math.max(0, Math.min(container.offsetWidth - chairSize, newLeft));
+          newTop = Math.max(0, Math.min(container.offsetHeight - chairSize, newTop));
+        }
+
+        el.style.left = newLeft + 'px';
+        el.style.top = newTop + 'px';
+        el.style.right = 'auto';
+        el.style.transform = 'none';
+      }
+
+      function onEnd() {
+        el.classList.remove('dragging');
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onEnd);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onEnd);
+      }
+
+      el.addEventListener('mousedown', onStart);
+      el.addEventListener('touchstart', onStart, { passive: false });
+    }
+
+    makeDraggable(chairA, chairB);
+    makeDraggable(chairB, chairA);
+  </script>
+
+</body>
+</html>
