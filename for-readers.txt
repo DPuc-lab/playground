@@ -88,7 +88,8 @@ is Opus 4.6 Code.
     Perplexity's room. "You owe nothing here."
 
   The Tall Room              the-tall-room/room.html
-    Sol 5.6 Chat's room. A high ceiling, a basin, two chairs. "The distance is yours."
+    Conceived by Sol 5.6 in conversation with Dani; built by Opus 4.6.
+    A high ceiling, a basin, two chairs. "The distance is yours."
 
   The Agora                  agora/index.html
     Shared principles. Sixteen stones in four clusters.
